@@ -1,4 +1,4 @@
-# Wiremit Transfers Service (Graduate Trainee practical)
+# Wiremit Transfers Service 
 
 A first version of a transfers service: customers send USD to saved recipients.
 Fee: 3% of the amount, minimum USD 2.00. The customer pays amount plus fee. Amounts must be USD 10 to 1,000.
