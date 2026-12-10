@@ -9,7 +9,7 @@ Fee: 3% of the amount, minimum USD 2.00. The customer pays amount plus fee. Amou
 
 I focused on **backend and data**: a strict schema (constraints enforce the business rules even if the API is bypassed), exact money handling with `Decimal` and `NUMERIC`, validated endpoints and tests. I then added **Docker and CI** so it runs anywhere, and a **small web page** to try the API. These are the areas I am strongest in, and they matter most when the service moves real money.
 
-## Run it (one command)
+## Run it
 
 Requires Docker with Compose.
 
