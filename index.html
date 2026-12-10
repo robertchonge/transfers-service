@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wiremit transfers</title>
+<style>
+  body { font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; padding: 0 1rem; color: #1b1b1b; }
+  h1 { font-size: 1.3rem; } h2 { font-size: 1.05rem; margin-top: 1.8rem; }
+  label { display: block; margin: .6rem 0 .2rem; font-size: .9rem; }
+  input, select, button { font: inherit; padding: .45rem .6rem; }
+  button { background: #1a7f37; color: #fff; border: 0; border-radius: 6px; cursor: pointer; margin-top: .8rem; }
+  .msg { margin-top: .8rem; padding: .6rem; border-radius: 6px; } .ok { background: #e6f4ea; } .err { background: #fdecea; }
+  table { border-collapse: collapse; width: 100%; margin-top: .8rem; font-size: .9rem; }
+  th, td { border-bottom: 1px solid #ddd; padding: .35rem; text-align: left; }
+</style>
+</head>
+<body>
+<h1>Wiremit transfers (demo page)</h1>
+
+<h2>Create a transfer</h2>
+<label for="customerId">Customer ID</label><input id="customerId" type="number" value="1">
+<label for="recipientId">Recipient ID</label><input id="recipientId" type="number" value="1">
+<label for="amount">Amount (USD, 10 to 1000)</label><input id="amount" type="text" value="100.00">
+<div><button id="create">Send</button></div>
+<div id="createMsg"></div>
+
+<h2>View a customer's transfers</h2>
+<label for="viewCustomer">Customer ID</label><input id="viewCustomer" type="number" value="1">
+<label for="statusFilter">Status</label>
+<select id="statusFilter"><option value="">All</option><option>PENDING</option><option>PAID</option><option>FAILED</option><option>CANCELLED</option></select>
+<div><button id="load">Load</button></div>
+<div id="listMsg"></div>
+<table id="list" hidden>
+  <thead><tr><th>ID</th><th>Amount</th><th>Fee</th><th>Total</th><th>Status</th><th>Created</th></tr></thead>
+  <tbody></tbody>
+</table>
+
+<script>
+const show = (el, text, ok) => { el.className = "msg " + (ok ? "ok" : "err"); el.textContent = text; };
+
+document.getElementById("create").addEventListener("click", async () => {
+  const out = document.getElementById("createMsg");
+  const body = {
+    customerId: Number(document.getElementById("customerId").value),
+    recipientId: Number(document.getElementById("recipientId").value),
+    amount: document.getElementById("amount").value.trim(),
+  };
+  const res = await fetch("/transfers", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  const data = await res.json();
+  if (res.ok) show(out, `Transfer ${data.id} created: amount ${data.amount}, fee ${data.fee}, total ${data.total} (${data.status})`, true);
+  else show(out, data.detail || "Something went wrong", false);
+});
+
+document.getElementById("load").addEventListener("click", async () => {
+  const out = document.getElementById("listMsg");
+  const table = document.getElementById("list");
+  const status = document.getElementById("statusFilter").value;
+  const id = document.getElementById("viewCustomer").value;
+  const res = await fetch(`/customers/${id}/transfers` + (status ? `?status=${status}` : ""));
+  const data = await res.json();
+  if (!res.ok) { table.hidden = true; show(out, data.detail || "Something went wrong", false); return; }
+  out.className = ""; out.textContent = "";
+  const body = table.querySelector("tbody");
+  body.replaceChildren();
+  for (const t of data) {
+    const row = body.insertRow();
+    [t.id, t.amount, t.fee, t.total, t.status, new Date(t.createdAt).toLocaleString()]
+      .forEach(value => { row.insertCell().textContent = value; });
+  }
+  table.hidden = false;
+});
+</script>
+</body>
+</html>
